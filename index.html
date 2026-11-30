@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ACT Global – Bill of Lading</title>
+    <link rel="stylesheet" href="common/common.css" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 16px;
+        background: #f0f0f0;
+      }
+      .controls {
+        background: #fff;
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin: 0 auto 16px;
+        max-width: 210mm;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .controls button,
+      .controls select {
+        padding: 6px 12px;
+      }
+      .page {
+        margin: 0 auto 20px;
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 0;
+        }
+        body {
+          background: #fff;
+          margin: 0;
+        }
+        .page {
+          box-shadow: none;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls no-print">
+      <label
+        >Document type:
+        <select id="copyMode">
+          <option>COPY</option>
+          <option>ORIGINAL</option>
+        </select>
+      </label>
+      <label
+        ><input type="checkbox" id="autoTotalFlag" checked /> Auto total
+        words</label
+      >
+      <label><input type="checkbox" id="surrenderedFlag" /> Surrendered</label>
+      <span id="overflowWarn" style="color: #c22; font-size: 13px"></span>
+      <button id="reset">Reset (keep containers)</button>
+      <button id="exportPdf">Export PDF</button>
+      <button onclick="window.print()">Print</button>
+    </div>
+
+    <div id="preview"></div>
+
+    <script src="common/bl.config.js"></script>
+    <script src="common/common.js"></script>
+    <script>
+      document.getElementById("autoTotalFlag").checked =
+        window.BLConfig.autoTotalWords;
+      document.getElementById("surrenderedFlag").checked =
+        window.BLConfig.showSurrendered;
+      document.getElementById("copyMode").value = window.BLConfig.copyMode;
+    </script>
+    <script src="bl.renderer.js"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "@zumer/snapdom": "https://esm.sh/@zumer/snapdom@latest",
+          "@zumer/snapdom-pdf": "https://esm.sh/@zumer/snapdom-pdf@latest"
+        }
+      }
+    </script>
+    <script type="module">
+      const btn = document.getElementById("exportPdf");
+      try {
+        const { snapdom } = await import("@zumer/snapdom");
+        const { pdf } = await import("@zumer/snapdom-pdf");
+        btn.addEventListener("click", async () => {
+          const page = document.querySelector("#preview .page");
+          btn.disabled = true;
+          btn.textContent = "Exporting…";
+          document
+            .querySelectorAll(".no-print")
+            .forEach((e) => (e.style.display = "none"));
+          try {
+            const cap = await snapdom(page, {
+              plugins: [pdf()],
+              scale: 2,
+              backgroundColor: "#ffffff",
+            });
+            await cap.toPdf({
+              page: "a4",
+              margin: 0,
+              download: "Bill-of-Lading.pdf",
+              meta: { title: "Bill of Lading", creator: "ACT Global Freight" },
+            });
+          } catch (err) {
+            console.error(err);
+            alert("PDF export failed: " + err.message);
+          } finally {
+            document
+              .querySelectorAll(".no-print")
+              .forEach((e) => (e.style.display = ""));
+            btn.disabled = false;
+            btn.textContent = "Export PDF";
+          }
+        });
+      } catch (e) {
+        btn.disabled = true;
+        btn.title = "PDF export unavailable (network/CORS). Use Print.";
+      }
+    </script>
+  </body>
+</html>

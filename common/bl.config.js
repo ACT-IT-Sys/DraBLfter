@@ -1,0 +1,76 @@
+// bl.config.js – content/behaviour. Geometry lives in bl.renderer.js (GRID, in SVG units).
+window.BLConfig = {
+  company: "PT. ACT GLOBAL FREIGHT SERVICES",
+  address: "Jl. Perak Timur No. 248, Surabaya, Indonesia",
+  phone: "+6231 328 1530 (Hunting)",
+  fax: "+6231 328 4364, 329 2490",
+  email: "info@actglobal-freight.com",
+  website: "www.actglobal-freight.com",
+
+  autoTotalWords: true,
+  borderSvg: "assets/bl-border.svg", // 595x842 viewBox; every box is placed from its coordinates
+  logoVariant: "L2",
+  logos: { L1: "assets/logo-L1.png", L2: "assets/logo-L2.png" },
+  showSurrendered: false,
+  surrenderedStamp: "assets/surrendered.png",
+  copyMode: "COPY", // "COPY" | "ORIGINAL"
+
+  numberWords: [
+    "",
+    "ONE",
+    "TWO",
+    "THREE",
+    "FOUR",
+    "FIVE",
+    "SIX",
+    "SEVEN",
+    "EIGHT",
+    "NINE",
+    "TEN",
+    "ELEVEN",
+    "TWELVE",
+    "THIRTEEN",
+    "FOURTEEN",
+    "FIFTEEN",
+    "SIXTEEN",
+    "SEVENTEEN",
+    "EIGHTEEN",
+    "NINETEEN",
+    "TWENTY",
+  ],
+  totalWordsPattern: "{n}",
+  totalWordsPatternPlural: "{word} ({n})",
+
+  title:
+    "BILL OF LADING FOR COMBINED TRANSPORT SHIPMENT OR PORT TO PORT SHIPMENT",
+  verticalNote:
+    "Particular declared by Shipper weight and measurement of container not to be Included.",
+  defaults: { noOfOriginals: "", placeOfIssue: "" },
+
+  labels: {
+    shipper: "Shipper",
+    consignee: "Consignee",
+    notify: "Notify party",
+    blNo: "B / L No.",
+    preCarriage: "Pre-carriage by",
+    placeOfReceipt: "Place of receipt",
+    vessel: "Vessel",
+    voyage: "Voyage",
+    portLoading: "Port of Loading",
+    portDischarge: "Port of discharge",
+    placeDelivery: "Place of delivery",
+    noOriginals: "No. of original Bs/L",
+    deliveryApply: "FOR DELIVERY APPLY TO:",
+    containerNo: "Container No. Mark and Number",
+    quantity: "Quantity and kind of package",
+    description: "Description of goods",
+    grossWeight: "Gross weight Kg",
+    measurement: "Measurement",
+    totalWords: "Total No. of Container of Packages (in words)",
+    freight: "Freight and Charges",
+    placeDate: "Place and date of issue",
+  },
+
+  legal: `In accepting this Bill of Lading, the shipper, owner and consignee of the goods, and the holder of the Bill of Lading agree to be bound by all its stipulations, exceptions and condition, whether written, stamped or printed, as fully as if they were all signed by such shipper, owner, consignee or holder, not with standing any local customs of privilleges to the contrary and agree that this Bill of Lading supersedes all other agreements for the shipment of these goods.
+IN WITNESS WHEREOF, the master or agent of the said ship has signed the number of Bill (s) of Lading stated above, all of this tenor and date, one of which being accomplished, the others to stand vold.`,
+};
