@@ -87,6 +87,8 @@
   padding-top: 3mm;
 }
 .company img {
+  position: relative;
+  bottom: -10px;
   height: 30mm;
   max-width: 80%;
   object-fit: contain;
@@ -122,10 +124,69 @@
   field-sizing: content;
   min-height: 1.2em;
 }
-.num {
+.rows td .unit {
+  display: block;
+  font-size: 7pt;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.1;
+  margin-top: 0.5mm;
+}
+.freight td.center {
+  text-align: center;
+  vertical-align: middle;
+}
+.freight td.center textarea {
+  text-align: center;
+}
+.sob {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 8pt;
   text-align: right;
+  padding-right: 2mm;
+  line-height: 1.2;
+}
+.place-date-split {
+  display: block;
+  height: 100%;
+  position: relative;
+}
+.place-date-split .date-overlay {
+  position: absolute;
+  right: 2mm;
+  bottom: 1mm;
+  width: 45%;
+  text-align: right;
+  border: none;
+  background: transparent;
+  font: inherit;
+}
+.sig .signatory-input {
+  border: none;
+  border-bottom: 1px dotted var(--ink);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  width: 80%;
+  text-align: center;
+}
+.sig .logo-sig {
+  position: relative;
+  bottom: -22px;
+  height: 24mm;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 1mm;
 }
 .vnote {
+  width: auto !important;
+  color: #2468ae73;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-weight: 600;
@@ -183,8 +244,12 @@
   pointer-events: auto;
 }
 @media print {
-  .stamp-wrap .handle { display: none !important; }
-  .stamp-wrap { cursor: default; }
+  .stamp-wrap .handle {
+    display: none !important;
+  }
+  .stamp-wrap {
+    cursor: default;
+  }
 }
 .rows.over {
   outline: 2px dashed #d33;
@@ -258,6 +323,25 @@
 }
 .sig .co {
   letter-spacing: 2.5px;
+}
+
+/* Unit label: only visible when its value exists (renderer toggles [hidden]) */
+.rows td .unit[hidden] {
+  display: none;
+}
+
+/* Place + date share one line: city left, date right (was an nth-child(31) hack that broke when the stamp toggled) */
+.place-date-split > .field {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+}
+.place-date-split > .field:first-child {
+  left: 0;
+}
+.place-date-split > .field:last-child {
+  right: 0;
 }
 
 @media print {

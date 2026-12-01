@@ -43,7 +43,6 @@ window.BLConfig = {
       "Place of delivery": "placeDelivery",
       "Original Bs/L": "noOriginals",
       "FOR DELIVERY APPLY TO": "deliveryApply",
-      "Place and date of issue": "placeDate",
     },
   },
 
@@ -79,6 +78,14 @@ window.BLConfig = {
     ["portDischarge", "placeDelivery"],
   ],
 
+  units: {
+    grossWeight: "KGS",
+    measurement: "M³",
+  },
+  shippedOnBoard: "SHIPPED ON BOARD",
+  placeOfIssueCity: "Surabaya",
+  signatory: "PT. ACT GLOBAL FREIGHT SERVICES",
+
   title:
     "BILL OF LADING FOR COMBINED TRANSPORT SHIPMENT OR PORT TO PORT SHIPMENT",
   verticalNote:
@@ -104,7 +111,7 @@ window.BLConfig = {
     description: "Description of goods",
     grossWeight: "Gross weight Kg",
     measurement: "Measurement",
-    totalWords: "Total No. of Container of Packages (in words)",
+    totalWords: "Total No. of Container of Packages - (in words)",
     freight: "Freight and Charges",
     placeDate: "Place and date of issue",
   },

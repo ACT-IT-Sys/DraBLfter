@@ -12,12 +12,17 @@
     stamp: {
       x: cfg.surrendered?.defaultX ?? 150,
       y: cfg.surrendered?.defaultY ?? 175,
-      w: cfg.surrendered?.defaultWidthMm ?? 38,
+      w: cfg.surrendered?.defaultWidthMm ?? 48,
     },
   };
   const pct = (v, t) => ((v / t) * 100).toFixed(4) + "%";
   const box = (x1, y1, x2, y2, html, cls = "") =>
     `<div class="abs ${cls}" style="left:${pct(x1, U.w)};top:${pct(y1, U.h)};width:${pct(x2 - x1, U.w)};height:${pct(y2 - y1, U.h)}">${html}</div>`;
+  const hasVal = (v) => String(v ?? "").trim() !== "";
+  // Unit label is shown only while its value cell has content.
+  const unitAttr = (v) => (hasVal(v) ? "" : " hidden");
+  const unitHtml = (u, def) => escape(u || def).replace("³", "<sup>3</sup>");
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
   const colsPct = (arr) => {
     const t = arr.reduce((a, b) => a + b, 0);
     return arr.map((v) => `<col style="width:${pct(v, t)}">`).join("");
@@ -61,12 +66,12 @@
     const rows = state.rows
       .map((r, i) => {
         const mid = r.merge
-          ? `<td colspan="2"><textarea data-f="description" rows="1">${escape(r.description || "")}</textarea></td>`
+          ? `<td colspan="2"><textarea style="text-align: center;" data-f="description" rows="1">${escape(r.description || "")}</textarea></td>`
           : `<td><input data-f="quantity" value="${escape(r.quantity || "")}"></td><td><textarea data-f="description" rows="1">${escape(r.description || "")}</textarea></td>`;
         return `<tr data-row="${i}">
         <td><input data-f="containerNo" value="${escape(r.containerNo || "")}"></td>${mid}
-        <td><input class="num" data-f="grossWeight" value="${escape(r.grossWeight || "")}"></td>
-        <td><input class="num" data-f="measurement" value="${escape(r.measurement || "")}">
+        <td><input class="num" style="text-align: center;" data-f="grossWeight" value="${escape(r.grossWeight || "")}"><span class="unit"${unitAttr(r.grossWeight)}>${unitHtml(cfg.units?.grossWeight, "KGS")}</span></td>
+        <td><input class="num" style="text-align: center;" data-f="measurement" value="${escape(r.measurement || "")}"><span class="unit"${unitAttr(r.measurement)}>${unitHtml(cfg.units?.measurement, "M³")}</span>
           <div class="tools no-print"><label title="Merge Quantity + Description (this row only)"><input type="checkbox" data-merge ${r.merge ? "checked" : ""}>Merge Qty</label><button type="button" data-add title="Add row below">+</button><button type="button" data-del title="Delete row">✕</button></div></td>
       </tr>`;
       })
@@ -118,7 +123,7 @@
         `<table><colgroup>${colsPct([133, 138, 137, 73, 63])}</colgroup><tbody>${rows}</tbody></table>`,
         "rows",
       ),
-      box(26, 363, 20, 567, cfg.verticalNote, "vnote"),
+      box(26, 363, 44, 567, cfg.verticalNote, "vnote"),
       box(26, 545, 570, 567, state.copyMode, "copy-text"),
       state.surrendered
         ? `<div class="stamp-wrap" style="left:${state.stamp.x}mm;top:${state.stamp.y}mm;width:${state.stamp.w}mm" data-stamp>
@@ -136,9 +141,16 @@
       box(
         172,
         567,
-        570,
+        480,
         591,
         `<div class="field"><input data-key="totalWords" value="${escape(d.totalWords || "")}"></div>`,
+      ),
+      box(
+        480,
+        567,
+        570,
+        591,
+        `<div class="sob">${cfg.shippedOnBoard || "SHIPPED ON BOARD"}<br>${escape(d.placeDateVal || "")}</div>`,
       ),
       box(
         26,
@@ -147,7 +159,7 @@
         707,
         `<table class="freight"><colgroup>${colsPct([166, 98, 99, 99, 82])}</colgroup>
         <tr><th>${L.freight}</th><th>Revenue Tons</th><th>Rate <span style="float:right">Per</span></th><th>Prepaid</th><th>Collect</th></tr>
-        <tr>${fr("freightDesc")}${fr("revTons")}<td><div class="rateper"><textarea data-key="rate">${escape(d.rate || "")}</textarea><textarea class="num" style="width:40%" data-key="per">${escape(d.per || "")}</textarea></div></td>${fr("prepaid")}${fr("collect")}</tr></table>`,
+        <tr>${fr("freightDesc")}${fr("revTons")}<td><div class="rateper"><textarea data-key="rate">${escape(d.rate || "")}</textarea><textarea class="num" style="width:40%" data-key="per">${escape(d.per || "")}</textarea></div></td><td class="center"><textarea data-key="prepaid">${escape(d.prepaid || "")}</textarea></td><td class="center"><textarea data-key="collect">${escape(d.collect || "")}</textarea></td></tr></table>`,
       ),
       box(26, 707, 98, 732, field("Ex. Rate", "exRate", d)),
       box(98, 707, 247, 732, field("Prepaid at", "prepaidAt", d)),
@@ -157,9 +169,10 @@
         707,
         570,
         732,
-        field(L.placeDate, "placeDate", {
-          placeDate: d.placeDate ?? cfg.defaults.placeOfIssue,
-        }),
+        `<div class="place-date-split">
+          <div class="field"><label>${L.placeDate}</label><input data-key="placeCity" value="${escape(d.placeCity ?? cfg.placeOfIssueCity ?? "")}"></div>
+          <div class="field"><label>&nbsp;</label><input data-key="placeDateVal" value="${escape(d.placeDateVal || "")}" style="text-align:right"></div>
+        </div>`,
       ),
       box(
         26,
@@ -177,7 +190,7 @@
         732,
         570,
         830,
-        `BY ..............................................<br>AS AGENT FOR THE CARRIER<span class="co">${cfg.company.replace("PT. ", "").toUpperCase()}</span>`,
+        `<img class="logo-sig" src="${cfg.logos?.[cfg.logoVariant] || cfg.logos?.L2 || ""}" alt="">BY ..............................................<br>AS AGENT FOR THE CARRIER<span class="co">${cfg.company.replace("PT. ", "").toUpperCase()}</span>`,
         "sig",
       ),
     ].join("");
@@ -190,11 +203,17 @@
     if (document.getElementById("autoTotalFlag")?.checked ?? cfg.autoTotalWords)
       d.totalWords = totalWords(state.rows.length);
     el.innerHTML = `<div class="page" style="background-image:url('${cfg.borderSvg}')">${sheet(d)}</div>`;
-    // Rows taller than the goods area (y 363–567) would cover the totals: flag it on screen.
-    const rows = el.querySelector(".rows"),
-      tbl = rows?.querySelector("table");
-    const over = !!rows && tbl.offsetHeight > rows.clientHeight + 1;
-    rows?.classList.toggle("over", over);
+    checkOverflow();
+  }
+
+  const root = () => document.getElementById("preview");
+
+  // Rows taller than the goods area (y 363–567) would cover the totals: flag it on screen.
+  function checkOverflow() {
+    const r = root()?.querySelector(".rows");
+    const t = r?.querySelector("table");
+    const over = !!t && t.offsetHeight > r.clientHeight + 1;
+    r?.classList.toggle("over", over);
     const w = document.getElementById("overflowWarn");
     if (w)
       w.textContent = over
@@ -202,19 +221,28 @@
         : "";
   }
 
-  const root = () => document.getElementById("preview");
+  function loadRecord(rec) {
+    Object.assign(state.fields, rec);
+    applyFallbacks(state.fields);
+    render();
+  }
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (!root()?.contains(t)) return;
     if (t.dataset.key) state.fields[t.dataset.key] = t.value;
+    if (t.dataset.key === "placeDateVal") {
+      const sob = root()?.querySelector(".sob");
+      if (sob)
+        sob.innerHTML = `${cfg.shippedOnBoard || "SHIPPED ON BOARD"}<br>${escape(t.value)}`;
+    }
     const tr = t.closest("tr[data-row]");
     if (tr && t.dataset.f) state.rows[+tr.dataset.row][t.dataset.f] = t.value;
     if (t.dataset.f) {
-      const r = root().querySelector(".rows");
-      r?.classList.toggle(
-        "over",
-        r.querySelector("table").offsetHeight > r.clientHeight + 1,
-      );
+      if (t.dataset.f === "grossWeight" || t.dataset.f === "measurement") {
+        const u = t.nextElementSibling;
+        if (u?.classList.contains("unit")) u.hidden = !hasVal(t.value);
+      }
+      checkOverflow();
     }
   });
   document.addEventListener("change", (e) => {
@@ -248,7 +276,6 @@
     const wrap = e.target.closest?.(".stamp-wrap");
     if (!wrap || !root()?.contains(wrap)) return;
     const page = wrap.closest(".page");
-    const rect = page.getBoundingClientRect();
     const isResize = e.target.hasAttribute("data-resize");
     drag = {
       wrap,
@@ -280,8 +307,12 @@
       state.stamp.w = w;
       drag.wrap.style.width = w + "mm";
     } else {
-      state.stamp.x = drag.origX + dx;
-      state.stamp.y = drag.origY + dy;
+      state.stamp.x = clamp(drag.origX + dx, 0, 210 - state.stamp.w);
+      state.stamp.y = clamp(
+        drag.origY + dy,
+        0,
+        297 - state.stamp.w * drag.ratio,
+      );
       drag.wrap.style.left = state.stamp.x + "mm";
       drag.wrap.style.top = state.stamp.y + "mm";
     }
@@ -340,6 +371,7 @@
     btn.disabled = true;
     btn.textContent = "Searching…";
     try {
+      if (!window.BLSheet) throw new Error("sheet.js not loaded");
       const rows = await window.BLSheet.loadRows();
       const hits = window.BLSheet.search(rows, q);
       if (!hits.length) {
@@ -347,9 +379,7 @@
         return;
       }
       if (hits.length === 1) {
-        Object.assign(state.fields, hits[0]);
-        applyFallbacks(state.fields);
-        render();
+        loadRecord(hits[0]);
       } else {
         const pick = hits
           .map((h, i) => `${i + 1}. ${h.blNo || "?"} – ${h.consignee || "?"}`)
@@ -357,9 +387,7 @@
         const n = prompt(`Multiple matches:\n${pick}\n\nEnter number:`);
         const idx = parseInt(n, 10) - 1;
         if (hits[idx]) {
-          Object.assign(state.fields, hits[idx]);
-          applyFallbacks(state.fields);
-          render();
+          loadRecord(hits[idx]);
         }
       }
     } catch (err) {
