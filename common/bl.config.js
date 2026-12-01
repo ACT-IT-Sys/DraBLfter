@@ -12,7 +12,14 @@ window.BLConfig = {
   logoVariant: "L2",
   logos: { L1: "assets/logo-L1.png", L2: "assets/logo-L2.png" },
   showSurrendered: false,
-  surrenderedStamp: "assets/surrendered.png",
+  surrenderedStamp: "assets/surrendered.webp",
+  surrendered: {
+    defaultWidthMm: 48,
+    defaultX: 150, // mm from left of page
+    defaultY: 175, // mm from top of page
+    minWidthMm: 18,
+    maxWidthMm: 90,
+  },
   copyMode: "COPY", // "COPY" | "ORIGINAL"
 
   numberWords: [

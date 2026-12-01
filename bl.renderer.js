@@ -9,6 +9,11 @@
     fields: {},
     copyMode: cfg.copyMode || "COPY",
     surrendered: !!cfg.showSurrendered,
+    stamp: {
+      x: cfg.surrendered?.defaultX ?? 150,
+      y: cfg.surrendered?.defaultY ?? 175,
+      w: cfg.surrendered?.defaultWidthMm ?? 38,
+    },
   };
   const pct = (v, t) => ((v / t) * 100).toFixed(4) + "%";
   const box = (x1, y1, x2, y2, html, cls = "") =>
@@ -104,14 +109,10 @@
       box(26, 363, 40, 567, cfg.verticalNote, "vnote"),
       box(26, 545, 570, 567, state.copyMode, "copy-text"),
       state.surrendered
-        ? box(
-            400,
-            520,
-            570,
-            567,
-            `<img src="${cfg.surrenderedStamp}" alt="">`,
-            "stamp",
-          )
+        ? `<div class="stamp-wrap" style="left:${state.stamp.x}mm;top:${state.stamp.y}mm;width:${state.stamp.w}mm" data-stamp>
+            <img src="${cfg.surrenderedStamp}" alt="">
+            <div class="handle no-print" data-resize></div>
+          </div>`
         : "",
       box(
         26,
@@ -226,6 +227,51 @@
       render();
     }
   });
+
+  // --- Surrendered stamp drag + resize (ratio locked) ---
+  let drag = null;
+  const mm = (px, page) => (px / page.getBoundingClientRect().width) * 210;
+
+  document.addEventListener("pointerdown", (e) => {
+    const wrap = e.target.closest?.(".stamp-wrap");
+    if (!wrap || !root()?.contains(wrap)) return;
+    const page = wrap.closest(".page");
+    const rect = page.getBoundingClientRect();
+    const isResize = e.target.hasAttribute("data-resize");
+    drag = {
+      wrap,
+      page,
+      isResize,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: state.stamp.x,
+      origY: state.stamp.y,
+      origW: state.stamp.w,
+      ratio: wrap.querySelector("img").naturalHeight / wrap.querySelector("img").naturalWidth || 0.4,
+    };
+    wrap.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+
+  document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = mm(e.clientX - drag.startX, drag.page);
+    const dy = mm(e.clientY - drag.startY, drag.page);
+    const lim = cfg.surrendered || {};
+    if (drag.isResize) {
+      let w = Math.max(lim.minWidthMm || 18, Math.min(lim.maxWidthMm || 90, drag.origW + dx));
+      state.stamp.w = w;
+      drag.wrap.style.width = w + "mm";
+    } else {
+      state.stamp.x = drag.origX + dx;
+      state.stamp.y = drag.origY + dy;
+      drag.wrap.style.left = state.stamp.x + "mm";
+      drag.wrap.style.top = state.stamp.y + "mm";
+    }
+  });
+
+  document.addEventListener("pointerup", () => { drag = null; });
+  document.addEventListener("pointercancel", () => { drag = null; });
 
   window.BLRenderer = {
     render,
