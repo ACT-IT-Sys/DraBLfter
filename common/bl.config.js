@@ -22,6 +22,31 @@ window.BLConfig = {
   },
   copyMode: "COPY", // "COPY" | "ORIGINAL"
 
+  // Google Sheet (publish to web → CSV, or use full export URL)
+  sheet: {
+    // Paste the published CSV URL or the Sheet ID (we'll build the export URL)
+    csvUrl:
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLXpstyYDDKLlXActF7SqNaU8YM9IngpMWcGQO-XfRB1edvPh-RYWCbXA2IgkBh_5UAcP0s6rCdHF8/pub?gid=2122069528&single=true&output=csv", // e.g. "https://docs.google.com/spreadsheets/d/SHEET_ID/export?format=csv&gid=0"
+    sheetId: "",
+    tabGid: "0",
+    indexed: ["blNo", "consignee"], // columns to search
+    headerMap: {
+      "B/L No.": "blNo",
+      CNEE: "consignee",
+      Shipper: "shipper",
+      "Notify party": "notify",
+      Vessel: "vessel",
+      Voyage: "voyage",
+      "Port of Loading": "portLoading",
+      "Place of receipt": "placeOfReceipt",
+      "Port of discharge": "portDischarge",
+      "Place of delivery": "placeDelivery",
+      "Original Bs/L": "noOriginals",
+      "FOR DELIVERY APPLY TO": "deliveryApply",
+      "Place and date of issue": "placeDate",
+    },
+  },
+
   numberWords: [
     "",
     "ONE",
@@ -45,8 +70,14 @@ window.BLConfig = {
     "NINETEEN",
     "TWENTY",
   ],
-  totalWordsPattern: "{n}",
-  totalWordsPatternPlural: "{word} ({n})",
+  totalWordsPattern: "{word} ( {n} ) CONTAINER ONLY",
+  totalWordsPatternPlural: "{word} ( {n} ) CONTAINERS ONLY",
+
+  // Fallback pairs: if A is blank and B has value → copy B to A (and vice versa)
+  fallbacks: [
+    ["placeOfReceipt", "portLoading"],
+    ["portDischarge", "placeDelivery"],
+  ],
 
   title:
     "BILL OF LADING FOR COMBINED TRANSPORT SHIPMENT OR PORT TO PORT SHIPMENT",

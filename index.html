@@ -60,6 +60,8 @@
         words</label
       >
       <label><input type="checkbox" id="surrenderedFlag" /> Surrendered</label>
+      <input id="searchInput" type="text" placeholder="Search B/L No. or Consignee" style="width:180px;padding:4px 8px">
+      <button id="searchBtn">Search</button>
       <span id="overflowWarn" style="color: #c22; font-size: 13px"></span>
       <button id="reset">Reset (keep containers)</button>
       <button id="exportPdf">Export PDF</button>
@@ -70,6 +72,7 @@
 
     <script src="common/bl.config.js"></script>
     <script src="common/common.js"></script>
+    <script src="common/sheet.js"></script>
     <script>
       document.getElementById("autoTotalFlag").checked =
         window.BLConfig.autoTotalWords;

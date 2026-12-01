@@ -27,7 +27,19 @@
     if (!n) return "";
     const w = (cfg.numberWords || [])[n] || String(n);
     const p = n === 1 ? cfg.totalWordsPattern : cfg.totalWordsPatternPlural;
-    return (p || "{word} ({n})").replace("{word}", w).replace("{n}", n);
+    return (p || "{word} ( {n} ) CONTAINER ONLY")
+      .replace("{word}", w)
+      .replace("{n}", n);
+  }
+
+  function applyFallbacks(fields) {
+    const pairs = cfg.fallbacks || [];
+    pairs.forEach(([a, b]) => {
+      const va = (fields[a] || "").trim();
+      const vb = (fields[b] || "").trim();
+      if (!va && vb) fields[a] = vb;
+      else if (!vb && va) fields[b] = va;
+    });
   }
   const field = (label, key, d, o = {}) => {
     const v = escape(d[key] ?? "");
@@ -106,7 +118,7 @@
         `<table><colgroup>${colsPct([133, 138, 137, 73, 63])}</colgroup><tbody>${rows}</tbody></table>`,
         "rows",
       ),
-      box(26, 363, 40, 567, cfg.verticalNote, "vnote"),
+      box(26, 363, 20, 567, cfg.verticalNote, "vnote"),
       box(26, 545, 570, 567, state.copyMode, "copy-text"),
       state.surrendered
         ? `<div class="stamp-wrap" style="left:${state.stamp.x}mm;top:${state.stamp.y}mm;width:${state.stamp.w}mm" data-stamp>
@@ -247,7 +259,9 @@
       origX: state.stamp.x,
       origY: state.stamp.y,
       origW: state.stamp.w,
-      ratio: wrap.querySelector("img").naturalHeight / wrap.querySelector("img").naturalWidth || 0.4,
+      ratio:
+        wrap.querySelector("img").naturalHeight /
+          wrap.querySelector("img").naturalWidth || 0.4,
     };
     wrap.setPointerCapture?.(e.pointerId);
     e.preventDefault();
@@ -259,7 +273,10 @@
     const dy = mm(e.clientY - drag.startY, drag.page);
     const lim = cfg.surrendered || {};
     if (drag.isResize) {
-      let w = Math.max(lim.minWidthMm || 18, Math.min(lim.maxWidthMm || 90, drag.origW + dx));
+      let w = Math.max(
+        lim.minWidthMm || 18,
+        Math.min(lim.maxWidthMm || 90, drag.origW + dx),
+      );
       state.stamp.w = w;
       drag.wrap.style.width = w + "mm";
     } else {
@@ -270,8 +287,12 @@
     }
   });
 
-  document.addEventListener("pointerup", () => { drag = null; });
-  document.addEventListener("pointercancel", () => { drag = null; });
+  document.addEventListener("pointerup", () => {
+    drag = null;
+  });
+  document.addEventListener("pointercancel", () => {
+    drag = null;
+  });
 
   window.BLRenderer = {
     render,
@@ -310,5 +331,47 @@
     ?.addEventListener("change", (e) =>
       window.BLRenderer.setCopyMode(e.target.value),
     );
+
+  // --- Sheet search ---
+  document.getElementById("searchBtn")?.addEventListener("click", async () => {
+    const q = document.getElementById("searchInput")?.value.trim();
+    if (!q) return;
+    const btn = document.getElementById("searchBtn");
+    btn.disabled = true;
+    btn.textContent = "Searching…";
+    try {
+      const rows = await window.BLSheet.loadRows();
+      const hits = window.BLSheet.search(rows, q);
+      if (!hits.length) {
+        alert("No match");
+        return;
+      }
+      if (hits.length === 1) {
+        Object.assign(state.fields, hits[0]);
+        applyFallbacks(state.fields);
+        render();
+      } else {
+        const pick = hits
+          .map((h, i) => `${i + 1}. ${h.blNo || "?"} – ${h.consignee || "?"}`)
+          .join("\n");
+        const n = prompt(`Multiple matches:\n${pick}\n\nEnter number:`);
+        const idx = parseInt(n, 10) - 1;
+        if (hits[idx]) {
+          Object.assign(state.fields, hits[idx]);
+          applyFallbacks(state.fields);
+          render();
+        }
+      }
+    } catch (err) {
+      alert("Search failed: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Search";
+    }
+  });
+  document.getElementById("searchInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("searchBtn")?.click();
+  });
+
   render();
 })();
