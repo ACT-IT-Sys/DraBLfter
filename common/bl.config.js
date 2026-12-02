@@ -116,6 +116,6 @@ window.BLConfig = {
     placeDate: "Place and date of issue",
   },
 
-  legal: `In accepting this Bill of Lading, the shipper, owner and consignee of the goods, and the holder of the Bill of Lading agree to be bound by all its stipulations, exceptions and condition, whether written, stamped or printed, as fully as if they were all signed by such shipper, owner, consignee or holder, not with standing any local customs of privilleges to the contrary and agree that this Bill of Lading supersedes all other agreements for the shipment of these goods.
-IN WITNESS WHEREOF, the master or agent of the said ship has signed the number of Bill (s) of Lading stated above, all of this tenor and date, one of which being accomplished, the others to stand vold.`,
+  legal: `In accepting this Bill of Lading, the shipper, owner, and consignee of the goods, together with the holder of the Bill of Lading, hereby acknowledge and agree to be fully bound by all terms, exceptions, and conditions contained herein, whether written, stamped, or printed, as if each had been duly signed by the respective parties. This agreement shall prevail over any conflicting local customs or privileges and confirms that this Bill of Lading supersedes all prior agreements relating to the shipment of the goods.
+  IN WITNESS WHEREOF, the master or agent of the said ship has signed the number of Bill(s) of Lading stated above, all of this tenor and date, one of which being accomplished, the others to stand void`,
 };
