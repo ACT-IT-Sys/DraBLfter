@@ -43,7 +43,7 @@ window.BLConfig = {
 
   showSurrendered: false,
 
-  surrenderedStamp: "assets/surrendered.webp",
+  surrenderedStamp: "assets/surrendered.png",
 
   surrendered: {
     defaultWidthMm: 48,

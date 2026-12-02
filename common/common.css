@@ -141,21 +141,22 @@
   flex: 1 1 auto;
 }
 .val-unit {
-  padding: 0px 8px;
+  padding: 0px 4px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 2mm;
+  gap: 1.3mm;
   justify-content: center;
   align-content: center;
   flex-wrap: nowrap;
 }
 .val-unit input {
-  font-size: 12pt !important;
+  font-size: 12.3pt !important;
   text-align: end;
   width: 100%;
 }
 .val-unit .unit {
+  letter-spacing: 1.1px;
   font-size: 7pt;
 }
 .freight td.center {
