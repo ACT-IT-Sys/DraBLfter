@@ -1,6 +1,9 @@
 /* common.css – every block is absolutely placed in % of the 595x842 SVG, so lines and text can't drift. */
 :root {
   --ink: #1d4f9f;
+  --input: #000;
+  --co: #1d4f9f;
+  --detail: #1d4f9f;
 }
 .page {
   position: relative;
@@ -69,6 +72,7 @@
   font: inherit;
   line-height: 1.15;
   color: #000;
+  color: var(--input, #000);
   background: transparent;
   resize: none;
   display: block;
@@ -99,6 +103,10 @@
   font-size: 12.5pt;
   font-weight: bold;
   margin-bottom: 1.5mm;
+  color: var(--co);
+}
+.company .detail {
+  color: var(--detail);
 }
 
 .gh {
@@ -120,17 +128,35 @@
 .rows td:first-child input {
   padding-left: 6mm;
 }
-.rows textarea {
-  field-sizing: content;
-  min-height: 1.2em;
+.merge-flex {
+  display: flex;
+  gap: 1mm;
+  align-items: flex-start;
 }
-.rows td .unit {
-  display: block;
-  font-size: 7pt;
-  font-weight: 600;
+.merge-flex input {
+  flex: 0 0 28%;
   text-align: center;
-  line-height: 1.1;
-  margin-top: 0.5mm;
+}
+.merge-flex textarea {
+  flex: 1 1 auto;
+}
+.val-unit {
+  padding: 0px 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2mm;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: nowrap;
+}
+.val-unit input {
+  font-size: 12pt !important;
+  text-align: end;
+  width: 100%;
+}
+.val-unit .unit {
+  font-size: 7pt;
 }
 .freight td.center {
   text-align: center;
@@ -140,15 +166,17 @@
   text-align: center;
 }
 .sob {
+  color: black;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   font-weight: 700;
-  font-size: 8pt;
+  font-size: 9pt;
   text-align: right;
   padding-right: 2mm;
-  line-height: 1.2;
+  line-height: 1.3;
+  align-content: flex-start;
 }
 .place-date-split {
   display: block;
@@ -176,8 +204,8 @@
 }
 .sig .logo-sig {
   position: relative;
-  bottom: -22px;
-  height: 24mm;
+  bottom: -15px;
+  height: 28mm;
   width: auto;
   max-width: 70%;
   object-fit: contain;
@@ -186,7 +214,7 @@
 }
 .vnote {
   width: auto !important;
-  color: #2468ae73;
+  color: #2469aea0;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-weight: 600;
@@ -229,7 +257,7 @@
   height: auto;
   display: block;
   pointer-events: none;
-  opacity: 0.9;
+  mix-blend-mode: multiply;
 }
 .stamp-wrap .handle {
   position: absolute;
@@ -320,9 +348,26 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  position: relative;
+}
+.sig .signatory-overlay {
+  font-family: "Times New Roman", serif !important;
+  letter-spacing: 0.04rem;
+  font-size: 0.65rem !important;
+  position: absolute;
+  left: 2mm;
+  bottom: 6.5mm;
+  width: 70%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: auto;
 }
 .sig .co {
   letter-spacing: 2.5px;
+  display: none;
 }
 
 /* Unit label: only visible when its value exists (renderer toggles [hidden]) */
@@ -342,6 +387,17 @@
 }
 .place-date-split > .field:last-child {
   right: 0;
+}
+
+#preview > div > div:nth-child(11) > div > label {
+  text-align: start;
+  margin: 0px 25px;
+}
+#preview > div > div:nth-child(11) > div > input {
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  margin: 0px 5px 0px auto;
+  text-align: END;
 }
 
 @media print {

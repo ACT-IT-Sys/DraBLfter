@@ -1,132 +1,979 @@
 <!doctype html>
+
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>ACT Global – Bill of Lading</title>
+
     <link rel="stylesheet" href="common/common.css" />
+
     <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 16px;
-        background: #f0f0f0;
+      :root {
+        --ui-bg: #eef2f6;
+
+        --ui-surface: #ffffff;
+
+        --ui-border: #d5dde6;
+
+        --ui-text: #1e293b;
+
+        --ui-muted: #64748b;
+
+        --ui-primary: #1d4f9f;
+
+        --ui-primary-hover: #163e7e;
+
+        --ui-primary-soft: #eef4fc;
+
+        --ui-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+
+        --drawer-width: 310px;
       }
-      .controls {
-        background: #fff;
-        padding: 10px 12px;
-        border-radius: 6px;
-        margin: 0 auto 16px;
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial,
+          sans-serif;
+
+        margin: 0;
+
+        padding: 16px;
+
+        background: var(--ui-bg);
+
+        color: var(--ui-text);
+      }
+
+      body.drawer-open {
+        overflow: hidden;
+      }
+
+      /* Mobile Sticky Bar (hidden on desktop) */
+
+      .mobile-topbar {
+        display: none;
+      }
+
+      .drawer-backdrop {
+        display: none;
+      }
+
+      /* Main App Header / Controls */
+
+      .app-header {
+        background: var(--ui-surface);
+
+        border: 1px solid var(--ui-border);
+
+        border-radius: 10px;
+
+        box-shadow: var(--ui-shadow);
+
+        margin: 0 auto 18px;
+
         max-width: 210mm;
+
+        padding: 12px 16px;
+
+        box-sizing: border-box;
+      }
+
+      .drawer-header {
+        display: none;
+      }
+
+      .controls-grid {
         display: flex;
+
         flex-wrap: wrap;
-        gap: 12px;
+
+        gap: 10px 14px;
+
         align-items: center;
       }
-      .controls button,
-      .controls select {
-        padding: 6px 12px;
+
+      .control-group {
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        font-size: 13px;
+
+        font-weight: 500;
+
+        color: var(--ui-text);
       }
+
+      .control-divider {
+        width: 1px;
+
+        height: 22px;
+
+        background: var(--ui-border);
+      }
+
+      /* Form Controls */
+
+      .app-header select,
+      .app-header input[type="text"] {
+        height: 34px;
+
+        border: 1px solid var(--ui-border);
+
+        border-radius: 6px;
+
+        padding: 0 10px;
+
+        font-size: 13px;
+
+        color: var(--ui-text);
+
+        background: #fff;
+
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      .app-header select:focus,
+      .app-header input[type="text"]:focus {
+        outline: none;
+
+        border-color: var(--ui-primary);
+
+        box-shadow: 0 0 0 3px rgba(29, 79, 159, 0.14);
+      }
+
+      .check-pill {
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        height: 34px;
+
+        padding: 0 10px;
+
+        border: 1px solid var(--ui-border);
+
+        border-radius: 6px;
+
+        background: #f8fafc;
+
+        cursor: pointer;
+
+        user-select: none;
+
+        font-size: 13px;
+
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+
+      .check-pill:hover {
+        background: #f1f5f9;
+
+        border-color: #cbd5e1;
+      }
+
+      .check-pill input[type="checkbox"] {
+        accent-color: var(--ui-primary);
+
+        margin: 0;
+
+        cursor: pointer;
+      }
+
+      /* Buttons */
+
+      .btn {
+        height: 34px;
+
+        padding: 0 13px;
+
+        border-radius: 6px;
+
+        border: 1px solid var(--ui-border);
+
+        background: #fff;
+
+        color: var(--ui-text);
+
+        font-size: 13px;
+
+        font-weight: 500;
+
+        cursor: pointer;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 6px;
+
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: #f8fafc;
+
+        border-color: #cbd5e1;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--ui-primary);
+
+        border-color: var(--ui-primary);
+
+        color: #fff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--ui-primary-hover);
+
+        border-color: var(--ui-primary-hover);
+      }
+
+      .actions-group {
+        margin-left: auto;
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+      }
+
+      /* Indexed Search Box & Dropdown */
+
+      .search-box {
+        position: relative;
+
+        flex: 1 1 240px;
+
+        min-width: 210px;
+      }
+
+      .search-input-wrap {
+        position: relative;
+
+        display: flex;
+
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+
+        left: 10px;
+
+        color: var(--ui-muted);
+
+        pointer-events: none;
+
+        display: flex;
+      }
+
+      #searchInput {
+        width: 100%;
+
+        padding-left: 32px;
+
+        padding-right: 28px;
+
+        box-sizing: border-box;
+      }
+
+      .search-clear {
+        position: absolute;
+
+        right: 6px;
+
+        width: 22px;
+
+        height: 22px;
+
+        border: 0;
+
+        background: transparent;
+
+        color: var(--ui-muted);
+
+        border-radius: 4px;
+
+        cursor: pointer;
+
+        font-size: 13px;
+
+        line-height: 1;
+
+        padding: 0;
+      }
+
+      .search-clear:hover {
+        background: #f1f5f9;
+
+        color: var(--ui-text);
+      }
+
+      .search-dropdown {
+        position: absolute;
+
+        top: calc(100% + 6px);
+
+        left: 0;
+
+        right: 0;
+
+        min-width: 300px;
+
+        background: #fff;
+
+        border: 1px solid var(--ui-border);
+
+        border-radius: 8px;
+
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+
+        z-index: 60;
+
+        overflow: hidden;
+      }
+
+      .search-header {
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 8px;
+
+        padding: 7px 12px;
+
+        background: #f8fafc;
+
+        border-bottom: 1px solid var(--ui-border);
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.4px;
+
+        color: var(--ui-muted);
+      }
+
+      .search-list {
+        max-height: 280px;
+
+        overflow-y: auto;
+      }
+
+      .search-item {
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 3px;
+
+        width: 100%;
+
+        text-align: left;
+
+        padding: 9px 12px;
+
+        border: 0;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        background: #fff;
+
+        cursor: pointer;
+
+        font-family: inherit;
+
+        transition: background 0.1s;
+      }
+
+      .search-item:last-child {
+        border-bottom: 0;
+      }
+
+      .search-item:hover,
+      .search-item.is-active {
+        background: var(--ui-primary-soft);
+      }
+
+      .search-col-primary {
+        font-size: 13px;
+
+        font-weight: 700;
+
+        color: var(--ui-primary);
+      }
+
+      .search-col-secondary {
+        font-size: 12px;
+
+        color: var(--ui-text);
+
+        white-space: nowrap;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+      }
+
+      .search-col-label {
+        font-weight: 500;
+
+        color: var(--ui-muted);
+      }
+
+      .search-item mark {
+        background: #fef08a;
+
+        color: inherit;
+
+        padding: 0 2px;
+
+        border-radius: 2px;
+      }
+
+      .search-status,
+      .search-footer {
+        padding: 10px 12px;
+
+        font-size: 12px;
+
+        color: var(--ui-muted);
+
+        text-align: center;
+
+        background: #f8fafc;
+      }
+
+      .search-status.is-error {
+        color: #b91c1c;
+
+        background: #fef2f2;
+      }
+
+      .overflow-warn {
+        color: #b91c1c;
+
+        font-size: 12.5px;
+
+        font-weight: 600;
+
+        width: 100%;
+      }
+
+      .overflow-warn:empty {
+        display: none;
+      }
+
+      .preview-wrap {
+        overflow-x: auto;
+
+        padding-bottom: 12px;
+      }
+
       .page {
         margin: 0 auto 20px;
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
       }
+
+      /* Mobile Responsive Left Collapsible Header */
+
+      @media (max-width: 859px) {
+        body {
+          padding: 0;
+        }
+
+        .mobile-topbar {
+          position: sticky;
+
+          top: 0;
+
+          z-index: 30;
+
+          display: flex;
+
+          align-items: center;
+
+          justify-content: space-between;
+
+          gap: 10px;
+
+          height: 52px;
+
+          padding: 0 14px;
+
+          background: var(--ui-surface);
+
+          border-bottom: 1px solid var(--ui-border);
+
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .mobile-menu-btn {
+          height: 36px;
+
+          padding: 0 12px;
+
+          border-radius: 7px;
+
+          border: 1px solid var(--ui-border);
+
+          background: #f8fafc;
+
+          color: var(--ui-text);
+
+          font-size: 13px;
+
+          font-weight: 600;
+
+          display: inline-flex;
+
+          align-items: center;
+
+          gap: 8px;
+
+          cursor: pointer;
+        }
+
+        .mobile-brand {
+          font-size: 13px;
+
+          font-weight: 700;
+
+          color: var(--ui-primary);
+
+          letter-spacing: 0.2px;
+        }
+
+        .drawer-backdrop {
+          display: block;
+
+          position: fixed;
+
+          inset: 0;
+
+          background: rgba(15, 23, 42, 0.45);
+
+          z-index: 40;
+
+          opacity: 0;
+
+          pointer-events: none;
+
+          transition: opacity 0.22s ease;
+        }
+
+        .drawer-backdrop.is-open {
+          opacity: 1;
+
+          pointer-events: auto;
+        }
+
+        .app-header {
+          position: fixed;
+
+          top: 0;
+
+          left: 0;
+
+          bottom: 0;
+
+          width: var(--drawer-width);
+
+          max-width: 86vw;
+
+          margin: 0;
+
+          border-radius: 0;
+
+          border: 0;
+
+          border-right: 1px solid var(--ui-border);
+
+          z-index: 50;
+
+          padding: 0;
+
+          display: flex;
+
+          flex-direction: column;
+
+          transform: translateX(-100%);
+
+          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+          box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+        }
+
+        .app-header.is-open {
+          transform: translateX(0);
+        }
+
+        .drawer-header {
+          display: flex;
+
+          align-items: center;
+
+          justify-content: space-between;
+
+          padding: 14px 16px;
+
+          border-bottom: 1px solid var(--ui-border);
+
+          background: #f8fafc;
+        }
+
+        .drawer-title {
+          font-size: 14px;
+
+          font-weight: 700;
+
+          color: var(--ui-primary);
+        }
+
+        .drawer-close {
+          width: 30px;
+
+          height: 30px;
+
+          border-radius: 6px;
+
+          border: 1px solid var(--ui-border);
+
+          background: #fff;
+
+          color: var(--ui-text);
+
+          font-size: 16px;
+
+          line-height: 1;
+
+          cursor: pointer;
+        }
+
+        .controls-grid {
+          flex-direction: column;
+
+          align-items: stretch;
+
+          gap: 12px;
+
+          padding: 16px;
+
+          overflow-y: auto;
+
+          flex: 1;
+        }
+
+        .control-divider {
+          width: 100%;
+
+          height: 1px;
+        }
+
+        .control-group {
+          justify-content: space-between;
+        }
+
+        .control-group select {
+          width: 140px;
+        }
+
+        .check-pill {
+          justify-content: flex-start;
+        }
+
+        .search-box {
+          flex: none;
+
+          width: 100%;
+
+          min-width: 0;
+        }
+
+        .search-dropdown {
+          min-width: 0;
+
+          width: 100%;
+        }
+
+        .actions-group {
+          margin-left: 0;
+
+          flex-direction: column;
+
+          margin-top: auto;
+
+          padding-top: 8px;
+        }
+
+        .actions-group .btn {
+          width: 100%;
+        }
+
+        .preview-wrap {
+          padding: 12px;
+        }
+      }
+
       @media print {
         @page {
           size: A4;
+
           margin: 0;
         }
+
         body {
           background: #fff;
+
           margin: 0;
+
+          padding: 0;
         }
+
+        .preview-wrap {
+          overflow: visible;
+
+          padding: 0;
+        }
+
         .page {
           box-shadow: none;
+
           margin: 0;
         }
       }
     </style>
   </head>
+
   <body>
-    <div class="controls no-print">
-      <label
-        >Document type:
-        <select id="copyMode">
-          <option>COPY</option>
-          <option>ORIGINAL</option>
-        </select>
-      </label>
-      <label
-        ><input type="checkbox" id="autoTotalFlag" checked /> Auto total
-        words</label
+    <!-- Mobile Top Bar -->
+
+    <div class="mobile-topbar no-print">
+      <button
+        type="button"
+        id="headerToggle"
+        class="mobile-menu-btn"
+        aria-controls="appHeader"
+        aria-expanded="false"
       >
-      <label><input type="checkbox" id="surrenderedFlag" /> Surrendered</label>
-      <input
-        id="searchInput"
-        type="text"
-        placeholder="Search B/L No. or Consignee"
-        style="width: 180px; padding: 4px 8px"
-      />
-      <button id="searchBtn">Search</button>
-      <span id="overflowWarn" style="color: #c22; font-size: 13px"></span>
-      <button id="reset">Reset (keep containers)</button>
-      <button id="exportPdf">Export PDF</button>
-      <button onclick="window.print()">Print</button>
+        <span aria-hidden="true">☰</span> Controls
+      </button>
+
+      <span class="mobile-brand">ACT Global – B/L</span>
     </div>
 
-    <div id="preview"></div>
+    <!-- Mobile Backdrop -->
+
+    <div id="headerBackdrop" class="drawer-backdrop no-print"></div>
+
+    <!-- Responsive Header (Expanded on Desktop, Left Collapsible Drawer on Mobile) -->
+
+    <header id="appHeader" class="app-header no-print">
+      <div class="drawer-header">
+        <span class="drawer-title">B/L Controls &amp; Search</span>
+
+        <button
+          type="button"
+          id="headerClose"
+          class="drawer-close"
+          aria-label="Close controls"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="search-box">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+
+            <input
+              id="searchInput"
+              type="text"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="searchResults"
+              placeholder="Search B/L No. or Consignee…"
+            />
+
+            <button
+              type="button"
+              id="searchClear"
+              class="search-clear"
+              title="Clear search"
+              hidden
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            id="searchResults"
+            class="search-dropdown"
+            role="listbox"
+            hidden
+          ></div>
+        </div>
+
+        <div class="control-divider"></div>
+
+        <label class="control-group">
+          <span>Type</span>
+
+          <select id="copyMode">
+            <option>COPY</option>
+
+            <option>ORIGINAL</option>
+          </select>
+        </label>
+
+        <label class="check-pill">
+          <input type="checkbox" id="autoTotalFlag" checked />
+
+          <span>Auto total words</span>
+        </label>
+
+        <label class="check-pill">
+          <input type="checkbox" id="surrenderedFlag" />
+
+          <span>Surrendered</span>
+        </label>
+
+        <div class="actions-group">
+          <button type="button" id="reset" class="btn">
+            Reset (keep containers)
+          </button>
+
+          <button type="button" id="exportPdf" class="btn btn-primary">
+            Export PDF
+          </button>
+
+          <button type="button" class="btn" onclick="window.print()">
+            Print
+          </button>
+        </div>
+
+        <div id="overflowWarn" class="overflow-warn"></div>
+      </div>
+    </header>
+
+    <main class="preview-wrap">
+      <div id="preview"></div>
+    </main>
 
     <script src="common/bl.config.js"></script>
+
     <script src="common/common.js"></script>
+
     <script src="common/sheet.js"></script>
+
     <script>
       document.getElementById("autoTotalFlag").checked =
         window.BLConfig.autoTotalWords;
+
       document.getElementById("surrenderedFlag").checked =
         window.BLConfig.showSurrendered;
+
       document.getElementById("copyMode").value = window.BLConfig.copyMode;
     </script>
+
     <script src="bl.renderer.js"></script>
 
     <script type="importmap">
       {
         "imports": {
           "@zumer/snapdom": "https://esm.sh/@zumer/snapdom@latest",
+
           "@zumer/snapdom-pdf": "https://esm.sh/@zumer/snapdom-pdf@latest"
         }
       }
     </script>
+
     <script type="module">
       const btn = document.getElementById("exportPdf");
+
       try {
         const { snapdom } = await import("@zumer/snapdom");
+
         const { pdf } = await import("@zumer/snapdom-pdf");
+
         btn.addEventListener("click", async () => {
+          window.BLCloseDrawer?.();
+
           const page = document.querySelector("#preview .page");
+
           btn.disabled = true;
+
           btn.textContent = "Exporting…";
+
           document
+
             .querySelectorAll(".no-print")
+
             .forEach((e) => (e.style.display = "none"));
+
           try {
             const cap = await snapdom(page, {
               plugins: [pdf()],
+
               scale: 2,
+
               backgroundColor: "#ffffff",
             });
+
             await cap.toPdf({
               page: "a4",
+
               margin: 0,
+
               download: "Bill-of-Lading.pdf",
+
               meta: { title: "Bill of Lading", creator: "ACT Global Freight" },
             });
           } catch (err) {
             console.error(err);
+
             alert("PDF export failed: " + err.message);
           } finally {
             document
+
               .querySelectorAll(".no-print")
+
               .forEach((e) => (e.style.display = ""));
+
             btn.disabled = false;
+
             btn.textContent = "Export PDF";
           }
         });
