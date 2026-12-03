@@ -80,7 +80,7 @@
 }
 .field input,
 .field textarea {
-  padding-left: 10px !important;
+  padding-left: 5px !important;
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -92,6 +92,7 @@
   padding-top: 3mm;
 }
 .company img {
+  filter: contrast(10);
   position: relative;
   bottom: -10px;
   height: 30mm;
@@ -219,6 +220,7 @@
   text-align: center;
 }
 .sig .logo-sig {
+  filter: contrast(10);
   position: relative;
   bottom: -15px;
   height: 28mm;

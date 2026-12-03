@@ -279,9 +279,9 @@
 
         `<div class="place-date-split">
 
-          <div class="field" style="width:fit-content"><label>${L.placeDate}</label><input style="text-transform:uppercase" data-key="placeCity" value="${escape(d.placeCity ?? cfg.placeOfIssueCity ?? "")}"></div>
+          <div class="field" style="width:fit-content"><label>${L.placeDate}</label><input style="text-transform:uppercase; width: 20mm;" data-key="placeCity" value="${escape(d.placeCity ?? cfg.placeOfIssueCity ?? "")}"></div>
 
-          <div class="field"><label>&nbsp;</label><input data-key="placeDateVal" value="${escape(d.placeDateVal || "")}" style="text-align:right"></div>
+          <div class="field"><label>&nbsp;</label><input data-key="placeDateVal" value="${escape(d.placeDateVal || "")}" style="position: relative; right: 13px; margin: 0px 10px 0px auto; width: 29mm; text-align: right; padding: 0px !important;"></div>
 
         </div>`,
       ),
