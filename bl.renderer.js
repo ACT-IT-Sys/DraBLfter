@@ -104,19 +104,14 @@
 
       .map((r, i) => {
         const mid = r.merge
-          ? `<td colspan="2"><div class="merge-flex"><input data-f="quantity" value="${escape(r.quantity || "")}"><textarea data-f="description" rows="1">${escape(r.description || "")}</textarea></div></td>`
-          : `<td><input data-f="quantity" value="${escape(r.quantity || "")}"></td><td><textarea data-f="description" rows="1">${escape(r.description || "")}</textarea></td>`;
+          ? `<td colspan="2"><div class="merge-flex"><input style="text-align: center;" data-f="quantity" value="${escape(r.quantity || "")}"><textarea style="text-align: center;" data-f="description" rows="1">${escape(r.description || "")}</textarea></div></td>`
+          : `<td><input style="text-align: center;" data-f="quantity" value="${escape(r.quantity || "")}"></td><td><textarea style="text-align: center;" data-f="description" rows="1">${escape(r.description || "")}</textarea></td>`;
 
         return `<tr data-row="${i}">
-
-        <td><input data-f="containerNo" value="${escape(r.containerNo || "")}"></td>${mid}
-
+        <td><textarea data-f="containerNo" rows="1">${escape(r.containerNo || "")}</textarea></td>${mid}
         <td><div class="val-unit"><input class="num" data-f="grossWeight" value="${escape(r.grossWeight || "")}"><span class="unit"${unitAttr(r.grossWeight)}>${unitHtml(cfg.units?.grossWeight, "KGS")}</span></div></td>
-
         <td><div class="val-unit"><input class="num" data-f="measurement" value="${escape(r.measurement || "")}"><span class="unit"${unitAttr(r.measurement)}>${unitHtml(cfg.units?.measurement, "M³")}</span></div>
-
           <div class="tools no-print"><label title="Merge Quantity + Description (this row only)"><input type="checkbox" data-merge ${r.merge ? "checked" : ""}>Merge Qty</label><button type="button" data-add title="Add row below">+</button><button type="button" data-del title="Delete row">✕</button></div></td>
-
       </tr>`;
       })
 
@@ -345,6 +340,24 @@
     state.theme = key;
   }
 
+  // Auto-height for the goods-table textareas (container no. / description):
+  // the <tr> follows its tallest cell, so rows expand instead of clipping text.
+  function grow(el) {
+    if (!el || !el.isConnected) return;
+    el.style.height = "auto";
+    const h = el.scrollHeight;
+    if (h) el.style.height = h + "px"; // 0 = not laid out yet (hidden)
+  }
+
+  function growAll(scope = document.getElementById("preview")) {
+    scope?.querySelectorAll(".rows textarea").forEach(grow);
+    checkOverflow();
+  }
+
+  // Font load / print can change line wrapping, so re-measure.
+  document.fonts?.ready?.then(() => growAll());
+  window.addEventListener("beforeprint", () => growAll());
+
   function render() {
     const el = document.getElementById("preview");
 
@@ -356,6 +369,8 @@
       d.totalWords = totalWords(state.rows.length);
 
     el.innerHTML = `<div class="page" style="background-image:url('${cfg.borderSvg}')">${sheet(d)}</div>`;
+
+    growAll(el);
 
     checkOverflow();
   }
@@ -414,7 +429,10 @@
 
     const tr = t.closest("tr[data-row]");
 
-    if (tr && t.dataset.f) state.rows[+tr.dataset.row][t.dataset.f] = t.value;
+    if (tr && t.dataset.f) {
+      state.rows[+tr.dataset.row][t.dataset.f] = t.value;
+      if (t.tagName === "TEXTAREA") grow(t);
+    }
 
     if (t.dataset.f) {
       if (t.dataset.f === "grossWeight" || t.dataset.f === "measurement") {

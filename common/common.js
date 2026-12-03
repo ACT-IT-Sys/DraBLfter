@@ -36,7 +36,20 @@ window.BL.helpers = (() => {
     const year = yr.length === 2 ? 2000 + +yr : +yr;
     const d = new Date(year, +mo - 1, +da);
     if (isNaN(d)) return raw;
-    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
     const map = {
       MMMM: months[d.getMonth()],
       MMM: months[d.getMonth()].slice(0, 3),
@@ -47,7 +60,10 @@ window.BL.helpers = (() => {
       YYYY: String(d.getFullYear()),
       YY: String(d.getFullYear()).slice(-2),
     };
-    return (fmt || "MMMM DD, YYYY").replace(/MMMM|MMM|MM|M|DD|D|YYYY|YY/g, (t) => map[t] || t);
+    return (fmt || "MMMM DD, YYYY").replace(
+      /MMMM|MMM|MM|M|DD|D|YYYY|YY/g,
+      (t) => map[t] || t,
+    );
   }
 
   return {
