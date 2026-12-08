@@ -64,13 +64,18 @@ window.BLConfig = {
 
   sheet: {
     // Paste the published CSV URL or the Sheet ID (we'll build the export URL)
-
     csvUrl:
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLXpstyYDDKLlXActF7SqNaU8YM9IngpMWcGQO-XfRB1edvPh-RYWCbXA2IgkBh_5UAcP0s6rCdHF8/pub?gid=2122069528&single=true&output=csv", // e.g. "https://docs.google.com/spreadsheets/d/SHEET_ID/export?format=csv&gid=0"
-
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLXpstyYDDKLlXActF7SqNaU8YM9IngpMWcGQO-XfRB1edvPh-RYWCbXA2IgkBh_5UAcP0s6rCdHF8/pub?gid=2122069528&single=true&output=csv",
     sheetId: "",
-
     tabGid: "0",
+    // Apps Script web app URL for write-back (doPost). Leave empty to disable Submit.
+    webAppUrl:
+      "https://script.google.com/macros/s/AKfycbxq8vhQlZDP1ON2aS2j2t0GkCCZnC85bxBAcuIPUf2qvj-5SIe0hkvYRLbF7hcMAwF1ng/exec",
+
+    // Shared secret for write-back. Set the same value as Script property TOKEN in Apps Script.
+    token: "",
+    // true → containers of the B/L that were deleted in the form are also deleted in the sheet on Submit.
+    replaceContainersOnSubmit: false,
 
     indexed: ["blNo", "consignee"], // columns to search and display in dropdown
 
@@ -114,6 +119,7 @@ window.BLConfig = {
       Quantity: "quantity",
       Description: "description",
       Weight: "grossWeight",
+      NWeight: "nWeight",
       Measurement: "measurement",
       MERGE: "merge",
     },
@@ -180,6 +186,8 @@ window.BLConfig = {
 
     measurement: "M³",
   },
+
+  nWeightLabel: "N.W. :",
 
   shippedOnBoard: "SHIPPED ON BOARD",
 

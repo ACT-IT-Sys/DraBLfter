@@ -158,21 +158,45 @@
 .val-unit {
   padding: 0px 4px;
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 1.3mm;
   justify-content: center;
   align-content: center;
   flex-wrap: nowrap;
 }
 .val-unit input {
-  font-size: 12.3pt !important;
+  font-size: 9pt !important;
   text-align: end;
   width: 100%;
 }
 .val-unit .unit {
   letter-spacing: 1.1px;
   font-size: 7pt;
+}
+.nw-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 7pt;
+  line-height: 1.1;
+  margin-top: 0.5mm;
+  color: var(--ink);
+}
+.nw-block[hidden] {
+  display: none;
+}
+.nw-block .nw-label {
+  font-weight: 600;
+}
+.nw-block input {
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+  font-size: 7pt;
+}
+.nw-block .nw-unit {
+  font-size: 6.5pt;
 }
 .freight td.center {
   text-align: center;
@@ -407,11 +431,11 @@
   right: 0;
 }
 
-#preview > div > div:nth-child(11) > div > label {
+.blno .field > label {
   text-align: start;
   margin: 0px 25px;
 }
-#preview > div > div:nth-child(11) > div > input {
+.blno .field > input {
   font-size: 1.05rem;
   letter-spacing: 2px;
   margin: 0px 5px 0px auto;

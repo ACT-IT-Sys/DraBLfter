@@ -875,13 +875,15 @@
             Reset (keep containers)
           </button>
 
-          <button type="button" id="exportPdf" class="btn btn-primary">
-            Export PDF
+          <button type="button" id="submit" class="btn btn-primary">
+            Submit
           </button>
 
-          <button type="button" class="btn" onclick="window.print()">
-            Print
-          </button>
+          <!-- <button type="button" id="exportPdf" class="btn btn-primary">
+            Export PDF
+          </button> -->
+
+          <button type="button" id="printBtn" class="btn">Print</button>
         </div>
 
         <div id="overflowWarn" class="overflow-warn"></div>
@@ -924,6 +926,7 @@
       const btn = document.getElementById("exportPdf");
 
       try {
+        if (!btn) throw new Error("Export button is not on the page");
         const { snapdom } = await import("@zumer/snapdom");
 
         const { pdf } = await import("@zumer/snapdom-pdf");
@@ -978,8 +981,10 @@
           }
         });
       } catch (e) {
-        btn.disabled = true;
-        btn.title = "PDF export unavailable (network/CORS). Use Print.";
+        if (btn) {
+          btn.disabled = true;
+          btn.title = "PDF export unavailable (network/CORS). Use Print.";
+        }
       }
     </script>
   </body>

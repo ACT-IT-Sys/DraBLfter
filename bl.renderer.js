@@ -48,6 +48,13 @@
     return arr.map((v) => `<col style="width:${pct(v, t)}">`).join("");
   };
 
+  // Only rows that actually have a container no. count as containers.
+  const containerCount = () =>
+    state.rows.filter((r) => hasVal(r.containerNo)).length;
+
+  const autoTotalOn = () =>
+    document.getElementById("autoTotalFlag")?.checked ?? cfg.autoTotalWords;
+
   function totalWords(n) {
     if (!n) return "";
 
@@ -109,7 +116,13 @@
 
         return `<tr data-row="${i}">
         <td><textarea data-f="containerNo" rows="1">${escape(r.containerNo || "")}</textarea></td>${mid}
-        <td><div class="val-unit"><input class="num" data-f="grossWeight" value="${escape(r.grossWeight || "")}"><span class="unit"${unitAttr(r.grossWeight)}>${unitHtml(cfg.units?.grossWeight, "KGS")}</span></div></td>
+        <td>
+          <div class="val-unit">
+            <input class="num" data-f="grossWeight" value="${escape(r.grossWeight || "")}">
+            <span class="unit"${unitAttr(r.grossWeight)}>${unitHtml(cfg.units?.grossWeight, "KGS")}</span>
+          </div>
+          <div class="nw-overlay"${unitAttr(r.grossWeight)}><span class="nw-label">${escape(cfg.nWeightLabel || "N.W. :")}</span><input data-f="nWeight" value="${escape(r.nWeight || "")}"><span class="nw-unit">${unitHtml(cfg.units?.grossWeight, "KGS")}</span></div>
+        </td>
         <td><div class="val-unit"><input class="num" data-f="measurement" value="${escape(r.measurement || "")}"><span class="unit"${unitAttr(r.measurement)}>${unitHtml(cfg.units?.measurement, "M³")}</span></div>
           <div class="tools no-print"><label title="Merge Quantity + Description (this row only)"><input type="checkbox" data-merge ${r.merge ? "checked" : ""}>Merge Qty</label><button type="button" data-add title="Add row below">+</button><button type="button" data-del title="Delete row">✕</button></div></td>
       </tr>`;
@@ -141,7 +154,7 @@
 
       box(159, 321, 297, 345, field(L.portDischarge, "portDischarge", d)),
 
-      box(394, 34, 570, 61, field(L.blNo, "blNo", d, { center: 1 })),
+      box(394, 34, 570, 61, field(L.blNo, "blNo", d, { center: 1 }), "blno"),
 
       box(
         297,
@@ -365,14 +378,14 @@
 
     const d = { ...state.fields };
 
-    if (document.getElementById("autoTotalFlag")?.checked ?? cfg.autoTotalWords)
-      d.totalWords = totalWords(state.rows.length);
+    if (autoTotalOn()) {
+      d.totalWords = totalWords(containerCount());
+      state.fields.totalWords = d.totalWords; // keep it if "auto" is switched off later
+    }
 
     el.innerHTML = `<div class="page" style="background-image:url('${cfg.borderSvg}')">${sheet(d)}</div>`;
 
     growAll(el);
-
-    checkOverflow();
   }
 
   const root = () => document.getElementById("preview");
@@ -396,20 +409,26 @@
         : "";
   }
 
+  let loadSeq = 0;
   async function loadRecord(rec) {
-    Object.assign(state.fields, rec);
+    const seq = ++loadSeq;
+    // Fresh B/L: start from the record only, so freight/prepaid/etc. typed on the previous one never leak over.
+    state.fields = { ...rec };
     applyFallbacks(state.fields);
     if (rec.shippedDate) {
       state.fields.placeDateVal = formatDate(rec.shippedDate, cfg.dateFormat);
     }
+    let rows = [{}];
     if (rec.blNo && window.BLSheet?.loadContainerRows) {
       try {
-        const cRows = await window.BLSheet.loadContainerRows(rec.blNo);
-        if (cRows.length) state.rows = cRows;
+        const c = await window.BLSheet.loadContainerRows(rec.blNo);
+        if (c.length) rows = c;
       } catch (e) {
         console.warn("Container load failed", e);
       }
     }
+    if (seq !== loadSeq) return; // a newer selection finished first – don't overwrite it
+    state.rows = rows;
     render();
   }
 
@@ -432,6 +451,11 @@
     if (tr && t.dataset.f) {
       state.rows[+tr.dataset.row][t.dataset.f] = t.value;
       if (t.tagName === "TEXTAREA") grow(t);
+      if (t.dataset.f === "containerNo" && autoTotalOn()) {
+        state.fields.totalWords = totalWords(containerCount());
+        const tw = root().querySelector('[data-key="totalWords"]');
+        if (tw) tw.value = state.fields.totalWords;
+      }
     }
 
     if (t.dataset.f) {
@@ -439,6 +463,10 @@
         const u = t.nextElementSibling;
 
         if (u?.classList.contains("unit")) u.hidden = !hasVal(t.value);
+        if (t.dataset.f === "grossWeight")
+          t.closest("td")
+            ?.querySelector(".nw-block")
+            ?.toggleAttribute("hidden", !hasVal(t.value));
       }
 
       checkOverflow();
@@ -619,6 +647,7 @@
     let activeIdx = -1;
 
     let isLoading = false;
+    let searchSeq = 0;
 
     const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -758,6 +787,7 @@
 
     async function runSearch({ forceFetch = false } = {}) {
       const q = input.value;
+      const seq = ++searchSeq;
 
       if (clearBtn) clearBtn.hidden = !q;
 
@@ -783,6 +813,7 @@
 
       try {
         const rows = await window.BLSheet.loadRows({ force: forceFetch });
+        if (seq !== searchSeq) return; // outdated response
 
         isLoading = false;
 
@@ -790,15 +821,20 @@
 
         renderResults(hits, q.trim());
       } catch (err) {
+        if (seq !== searchSeq) return;
         isLoading = false;
-
         renderStatus(`Sheet error: ${err.message}`, true);
       }
     }
 
     input.addEventListener("focus", () => runSearch());
 
-    input.addEventListener("input", () => runSearch());
+    let debounce;
+    input.addEventListener("input", () => {
+      if (clearBtn) clearBtn.hidden = !input.value;
+      clearTimeout(debounce);
+      debounce = setTimeout(() => runSearch(), 120);
+    });
 
     clearBtn?.addEventListener("click", () => {
       input.value = "";
@@ -905,11 +941,75 @@
 
   document.getElementById("reset")?.addEventListener("click", () => {
     window.BLRenderer.reset();
-
     window.BLCloseDrawer?.();
   });
 
-  document.getElementById("autoTotalFlag")?.addEventListener("change", render);
+  document.getElementById("submit")?.addEventListener("click", async () => {
+    const btn = document.getElementById("submit");
+    if (!window.BLSheet?.postRecord) return;
+    const blNo = state.fields.blNo;
+    if (!blNo) {
+      alert("B/L No. is required");
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+    try {
+      const rows = state.rows.filter((r) => hasVal(r.containerNo));
+      const skipped =
+        state.rows.length -
+        rows.length -
+        state.rows.filter(
+          (r) => !Object.values(r).some((v) => v === true || hasVal(v)),
+        ).length;
+      const fields = { ...state.fields };
+      // Date edited on the form is written back to DATE; otherwise the sheet's own value is left alone.
+      if (
+        hasVal(fields.placeDateVal) &&
+        fields.placeDateVal !== formatDate(fields.shippedDate, cfg.dateFormat)
+      )
+        fields.shippedDate = fields.placeDateVal;
+      if (hasVal(fields.totalWords)) fields.inword = fields.totalWords;
+      const res = await window.BLSheet.postRecord({
+        blNo,
+        fields,
+        rows,
+        replaceContainers: !!cfg.sheet?.replaceContainersOnSubmit,
+      });
+      const notes = [];
+      if (!res.bl)
+        notes.push(
+          "B/L No. not found in the sheet – only container rows were saved.",
+        );
+      if (skipped > 0)
+        notes.push(`${skipped} row(s) skipped: no container no.`);
+      btn.textContent = "Submitted";
+      if (notes.length) alert(notes.join("\n"));
+      setTimeout(() => {
+        btn.textContent = "Submit";
+        btn.disabled = false;
+      }, 1500);
+    } catch (e) {
+      console.error(e);
+      alert("Submit failed: " + e.message);
+      btn.textContent = "Submit";
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById("printBtn")?.addEventListener("click", () => {
+    const bl = state.fields.blNo || "BL";
+    const cnee = (state.fields.consignee || "")
+      .split("\n")[0]
+      .trim()
+      .slice(0, 40);
+    const prev = document.title;
+    document.title = cnee ? `${bl} - ${cnee}` : bl;
+    window.addEventListener("afterprint", () => (document.title = prev), {
+      once: true,
+    });
+    window.print();
+  });
 
   document
 
