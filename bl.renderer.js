@@ -121,7 +121,7 @@
             <input class="num" data-f="grossWeight" value="${escape(r.grossWeight || "")}">
             <span class="unit"${unitAttr(r.grossWeight)}>${unitHtml(cfg.units?.grossWeight, "KGS")}</span>
           </div>
-          <div class="nw-overlay"${unitAttr(r.grossWeight)}><span class="nw-label">${escape(cfg.nWeightLabel || "N.W. :")}</span><input data-f="nWeight" value="${escape(r.nWeight || "")}"><span class="nw-unit">${unitHtml(cfg.units?.grossWeight, "KGS")}</span></div>
+          <div class="nw-block"${unitAttr(r.grossWeight)}><span class="nw-label">${escape(cfg.nWeightLabel || "N.W. :")}</span><input data-f="nWeight" value="${escape(r.nWeight || "")}"><span class="nw-unit">${unitHtml(cfg.units?.grossWeight, "KGS")}</span></div>
         </td>
         <td><div class="val-unit"><input class="num" data-f="measurement" value="${escape(r.measurement || "")}"><span class="unit"${unitAttr(r.measurement)}>${unitHtml(cfg.units?.measurement, "M³")}</span></div>
           <div class="tools no-print"><label title="Merge Quantity + Description (this row only)"><input type="checkbox" data-merge ${r.merge ? "checked" : ""}>Merge Qty</label><button type="button" data-add title="Add row below">+</button><button type="button" data-del title="Delete row">✕</button></div></td>
@@ -938,6 +938,35 @@
       render();
     },
   };
+
+  document.getElementById("refreshBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("refreshBtn");
+    if (!window.BLSheet) return;
+    btn.disabled = true;
+    btn.textContent = "Refreshing…";
+    try {
+      window.BLSheet.invalidate();
+      await window.BLSheet.loadRows({ force: true });
+      const blNo = state.fields.blNo;
+      if (blNo && window.BLSheet.loadContainerRows) {
+        const c = await window.BLSheet.loadContainerRows(blNo, { force: true });
+        if (c.length) {
+          state.rows = c;
+          render();
+        }
+      }
+      btn.textContent = "Refreshed";
+    } catch (e) {
+      console.error(e);
+      btn.textContent = "Refresh";
+      alert("Refresh failed: " + e.message);
+    } finally {
+      setTimeout(() => {
+        btn.textContent = "Refresh";
+        btn.disabled = false;
+      }, 1200);
+    }
+  });
 
   document.getElementById("reset")?.addEventListener("click", () => {
     window.BLRenderer.reset();
